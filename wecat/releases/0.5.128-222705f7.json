@@ -1,0 +1,136 @@
+{
+  "schema": 1,
+  "version": "0.5.128",
+  "upstreamCommit": "1f3117cd4102fa576654301a7d7f7b207361492b",
+  "forkCommit": "222705f79b4de151123ea3fcde991d1d78a390ac",
+  "date": "2026-12-06",
+  "status": "production-verified",
+  "pullRequest": "https://github.com/wecat-team/9router/pull/34",
+  "validation": {
+    "pullRequestCheck": "không dùng: GitHub Actions đã tắt",
+    "operatorReceipt": "passed",
+    "criticalTests": "139/139",
+    "containerSmoke": "passed (Chrome hệ thống qua WECAT_CHROME_EXECUTABLE)",
+    "offlineRealProviderCalls": 0,
+    "upstreamApply": "diff 5ae63d22..1f3117cd (41 commit, 132 file), 0 conflict, treeDrift sạch"
+  },
+  "image": {
+    "name": "wecat-9router:0.5.128-222705f79b4d",
+    "id": "sha256:b6f815dd40298010c74c84d269ab575054b34f059704644b2bf7334f5da9f76a",
+    "platform": "linux/amd64",
+    "builtBy": "operator-local-gate",
+    "delivery": "docker save | ssh docker load",
+    "verifiedOnBothHosts": true
+  },
+  "targets": {
+    "secondary": {
+      "status": "production-verified",
+      "runningVersion": "0.5.128",
+      "rolloutDate": "2026-12-06",
+      "rolloutTimeVn": "14:39",
+      "method": "operator-rollout.py (gate hold-if-idle)",
+      "shadowAuthAndPreservation": "passed",
+      "apiKeyCount": {
+        "before": 2,
+        "after": 2
+      },
+      "providerConnectionCount": {
+        "before": 6,
+        "after": 6
+      },
+      "keysPreserved": true,
+      "configPreserved": true,
+      "sqliteIntegrity": "ok",
+      "monitorSeconds": 180,
+      "restartCount": 0,
+      "canary": {
+        "status": "passed",
+        "checkedAt": "2026-12-06T07:39:55.583Z",
+        "chat": {
+          "http": 200,
+          "elapsedMs": 1466
+        },
+        "imageWithTwoReferences": {
+          "model": "gpt-5.6-luna-image",
+          "http": 200,
+          "elapsedMs": 15246,
+          "bytes": 995898,
+          "width": 1254
+        },
+        "toolImageWithTwoReferences": {
+          "model": "gpt-image-2.5-sunburst",
+          "http": 200,
+          "elapsedMs": 13853,
+          "bytes": 969691,
+          "width": 1254
+        },
+        "realProviderCalls": 3
+      },
+      "hostReboot": "sau rollout (kernel chờ), mọi container healthy",
+      "rollback": "image 0.5.123 + env cũ + SQLite backup trong bộ rollout"
+    },
+    "primary": {
+      "status": "production-verified",
+      "runningVersion": "0.5.128",
+      "rolloutDate": "2026-12-06",
+      "rolloutTimeVn": "18:38",
+      "approvedBy": "operator, chủ nhật chiều tối (3 request/30 phút trước khi chạy)",
+      "method": "operator-rollout.py (gate giữ traffic khi đổi container)",
+      "shadowAuthAndPreservation": "passed",
+      "apiKeyCount": {
+        "before": 3,
+        "after": 3
+      },
+      "providerConnectionCount": {
+        "before": 4,
+        "after": 4
+      },
+      "keysPreserved": true,
+      "configPreserved": true,
+      "sqliteIntegrity": "ok",
+      "monitorSeconds": 180,
+      "restartCount": 0,
+      "canary": {
+        "status": "passed",
+        "checkedAt": "2026-12-06T11:46:45.782Z",
+        "chat": {
+          "http": 200,
+          "elapsedMs": 2473
+        },
+        "imageWithTwoReferences": {
+          "model": "gpt-5.6-luna-image",
+          "http": 200,
+          "elapsedMs": 15349,
+          "bytes": 988807,
+          "width": 1254
+        },
+        "toolImageWithTwoReferences": {
+          "model": "gpt-image-2",
+          "http": 200,
+          "elapsedMs": 16262,
+          "bytes": 984675,
+          "width": 1254
+        },
+        "realProviderCalls": 3
+      },
+      "hostReboot": "tự động sau ROLLOUT_PASSED + TEMPORARY_GATE_DRAINED_REMOVED",
+      "rollback": "image 0.5.123 + compose cũ + SQLite backup"
+    }
+  },
+  "rollback": {
+    "image": "wecat-9router:0.5.123-b38c1e701bf8",
+    "imageId": "sha256:dd9980926a64c4c79ea5b9dda902cf2f54817324bf8e88243d76f4340c5a629c",
+    "oldImageRetainedOnBothHosts": true,
+    "schemaChanged": false,
+    "databaseSnapshotRestored": false
+  },
+  "notes": "Codex executor giữ handshake SSE để failover tài khoản khi upstream báo quá tải ngay đầu luồng. Không migration SQLite. Image cũ 0.5.112/0.5.116 đã xoá; giữ 0.5.128, 0.5.123, 0.5.119 trên cả hai host.",
+  "appHandoff": {
+    "status": "not-needed",
+    "date": "2026-12-06",
+    "removedModelsInUse": [],
+    "probe": "skipped",
+    "appPullRequest": null,
+    "notes": "app-handoff v0.5.123: catalog/đường model Codex không đổi."
+  }
+}
