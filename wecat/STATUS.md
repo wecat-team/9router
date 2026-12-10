@@ -9,6 +9,22 @@ Cập nhật: **2026-12-06** (cả hai production chạy 0.5.128). Đây là nơ
 - Bản trước: **0.5.123** (`5ae63d22847e07042e235b40e1d926b65e509013`, [PR #32](https://github.com/wecat-team/9router/pull/32)), chạy 23/11–06/12.
 - PR #10 squash merge nên `master` không chứa tổ tiên upstream; `prepare-upstream` gặp 19 conflict (merge-base v0.5.95). Fork không sửa file nào trong số đó nên lấy nguyên bản upstream. PR nâng upstream sau nên giữ merge commit để tránh lặp lại.
 
+### Nâng 0.5.131
+
+- Upstream 0.5.128 → 0.5.131 (`4dc4d3d292479d348b3a5f4730eb7d7523e51be4`): 21 commit, 74 file, áp diff, 0 conflict, `treeDrift` sạch.
+  - Upstream sửa hai file fork-owned: `imageGenerationCore.js` (thêm một dòng header usage cho chế độ binary) và `codex-native-image-generation.test.js`. Diff áp sạch, bản vá #5782 giữ nguyên.
+  - Cây candidate chỉ khác upstream ở phần vá của fork.
+- **Codex:**
+  - Đường ảnh trả `usage` cho client: trường `usage` trong JSON (giữ dạng `input_tokens`/`output_tokens` của Codex), trong event `done` của SSE, và các header `X-Usage-*-Tokens` khi `response_format=binary`. Đây là mục 2 của [decolua/9router#5905](https://github.com/decolua/9router/issues/5905). Số này là token của model điều phối, không gồm chi phí vẽ ảnh.
+  - Bỏ `uniqueItems` khỏi schema tool trước khi gửi, vì Codex trả 400 cho từ khoá này.
+  - Thêm rule backoff cho các câu báo quota (`rate_limit_exceeded`, tokens/requests per minute, "exceeded your current quota"). `usage_limit_reached` có `resets_at` vẫn đi theo bản vá #5782.
+  - Catalog và đường model không đổi, không cần bàn giao danh sách model. App có thể bắt đầu đọc `usage`.
+- Dependency: chỉ `wreq-js` 3.2.0 → 3.3.0 (devDependency, cùng các binding), dùng cho provider Claude mà WeCat không dùng. SQLite không có migration.
+- Bảo mật: không có route API mới. Không đổi `custom-server.js`, `dashboardGuard.js`, Dockerfile, `imageGeneration.js`. `auth.js` chỉ thêm tùy chọn lọc theo `authType`. `lazyRuntime` có thể tải `wreq-js` từ npm lúc chạy, nhưng chỉ khi dùng provider Claude. Proxy dispatcher thêm giới hạn keep-alive; cả hai host không dùng proxy.
+- Phần còn lại thuộc provider WeCat không dùng (Claude TLS, xAI TTS/STT, Desearch, Mistral, Kiro, HuggingFace, Tailscale, Muse Web, GLM-5.4).
+- Gate diagnostic trên nhánh candidate: ops, contracts, mutation, critical 141/141, build, container smoke đạt.
+  - Máy operator đã lên Ubuntu 26.04, nên Playwright 1.58.2 không tự tải browser. Phải cài bản build cho ubuntu24.04 bằng `PLAYWRIGHT_HOST_PLATFORM_OVERRIDE=ubuntu24.04-x64 npx playwright install chromium-headless-shell` trong `wecat/`, hoặc dùng `WECAT_CHROME_EXECUTABLE`.
+
 ### Nâng 0.5.128
 
 - Upstream 0.5.123 → 0.5.128 (`1f3117cd4102fa576654301a7d7f7b207361492b`): 41 commit, 132 file, áp diff, 0 conflict, `treeDrift` sạch; không file fork-owned nào bị upstream sửa.
