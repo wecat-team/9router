@@ -1,0 +1,135 @@
+{
+  "schema": 1,
+  "version": "0.5.131",
+  "upstreamCommit": "4dc4d3d292479d348b3a5f4730eb7d7523e51be4",
+  "forkCommit": "c9c3939d5f5f81964f7680689a1d4f3f6982d0a0",
+  "date": "2026-12-10",
+  "status": "production-verified",
+  "pullRequest": "https://github.com/wecat-team/9router/pull/36",
+  "validation": {
+    "pullRequestCheck": "không dùng: GitHub Actions đã tắt",
+    "operatorReceipt": "passed",
+    "criticalTests": "141/141",
+    "containerSmoke": "passed (chromium-headless-shell build ubuntu24.04 qua PLAYWRIGHT_HOST_PLATFORM_OVERRIDE; máy operator chạy Ubuntu 26.04)",
+    "offlineRealProviderCalls": 0,
+    "upstreamApply": "diff 1f3117cd..4dc4d3d2 (21 commit, 74 file), 0 conflict, treeDrift sạch; upstream sửa 2 file fork-owned, áp sạch, giữ bản vá #5782"
+  },
+  "image": {
+    "name": "wecat-9router:0.5.131-c9c3939d5f5f",
+    "id": "sha256:944f5e1b4756ea63680a1d1e750823fc1f4ff36f9f51149f6a5ef6941d5f9987",
+    "platform": "linux/amd64",
+    "builtBy": "operator-local-gate",
+    "delivery": "docker save | ssh docker load",
+    "verifiedOnBothHosts": true
+  },
+  "targets": {
+    "primary": {
+      "status": "production-verified",
+      "runningVersion": "0.5.131",
+      "rolloutDate": "2026-12-10",
+      "rolloutTimeVn": "10:09",
+      "approvedBy": "operator, duyệt chạy ngay giờ cao điểm (thứ năm)",
+      "method": "fast-swap.py (không giữ traffic, W-017)",
+      "shadowAuthAndPreservation": "passed",
+      "apiKeyCount": {
+        "before": 4,
+        "after": 4
+      },
+      "providerConnectionCount": {
+        "before": 8,
+        "after": 8
+      },
+      "keysPreserved": true,
+      "configPreserved": true,
+      "monitorSeconds": 180,
+      "restartCount": 0,
+      "canary": {
+        "status": "passed",
+        "checkedAt": "2026-12-10T03:10:37.721Z",
+        "chat": {
+          "http": 200,
+          "elapsedMs": 1517
+        },
+        "imageWithTwoReferences": {
+          "model": "gpt-5.6-luna-image",
+          "http": 200,
+          "elapsedMs": 18941,
+          "bytes": 977530,
+          "width": 1254
+        },
+        "toolImageWithTwoReferences": {
+          "model": "gpt-image-2",
+          "http": 200,
+          "elapsedMs": 16572,
+          "bytes": 974353,
+          "width": 1254
+        },
+        "realProviderCalls": 3
+      },
+      "afterSwap": "800 request nginx gần nhất: 781×200, 3×502 lúc đổi container, 0 'accounts locked'",
+      "notes": "Lần chạy đầu dừng ngay vì thiếu /run/lock/9router-upgrade.lock (tmpfs, mất sau reboot); tạo lại file rồi chạy. fast-swap.py còn regex image 0.5.123 từ lượt trước, đã sửa thành 0.5.131 trước khi chạy.",
+      "hostReboot": "chưa: /var/run/reboot-required còn chờ",
+      "rollback": "image 0.5.128 + compose/env cũ + SQLite backup (VACUUM INTO)"
+    },
+    "secondary": {
+      "status": "production-verified",
+      "runningVersion": "0.5.131",
+      "rolloutDate": "2026-12-10",
+      "rolloutTimeVn": "10:32",
+      "method": "operator-rollout.py (gate hold-if-idle)",
+      "shadowAuthAndPreservation": "passed",
+      "apiKeyCount": {
+        "before": 3,
+        "after": 3
+      },
+      "providerConnectionCount": {
+        "before": 6,
+        "after": 6
+      },
+      "keysPreserved": true,
+      "configPreserved": true,
+      "sqliteIntegrity": "ok",
+      "monitorSeconds": 180,
+      "restartCount": 0,
+      "canary": {
+        "status": "passed",
+        "checkedAt": "2026-12-10T03:32:25.732Z",
+        "chat": {
+          "http": 200,
+          "elapsedMs": 1641
+        },
+        "imageWithTwoReferences": {
+          "model": "gpt-5.6-luna-image",
+          "http": 200,
+          "elapsedMs": 17074,
+          "bytes": 975470,
+          "width": 1254
+        },
+        "toolImageWithTwoReferences": {
+          "model": "gpt-image-2.5-sunburst",
+          "http": 200,
+          "elapsedMs": 16142,
+          "bytes": 986534,
+          "width": 1254
+        },
+        "realProviderCalls": 3
+      },
+      "notes": "Lần 1 (09:5x) dừng trước khi đổi gì vì gate không rảnh trong 15 phút (traffic ảnh liên tục); lần 2 đạt.",
+      "hostReboot": "chưa: /var/run/reboot-required còn chờ",
+      "rollback": "image 0.5.128 + env cũ + SQLite backup trong bộ rollout"
+    }
+  },
+  "rollback": {
+    "image": "wecat-9router:0.5.128-222705f79b4d",
+    "imageId": "sha256:b6f815dd40298010c74c84d269ab575054b34f059704644b2bf7334f5da9f76a"
+  },
+  "notes": "Thứ tự: primary trước (đổi nhanh), secondary sau. Codex: ảnh trả usage (JSON/SSE/header binary), bỏ uniqueItems khỏi schema tool, rule backoff cho câu báo quota.",
+  "appHandoff": {
+    "status": "not-needed",
+    "date": "2026-12-10",
+    "removedModelsInUse": [],
+    "probe": "skipped",
+    "appPullRequest": null,
+    "notes": "app-handoff v0.5.128: catalog/đường model Codex không đổi. Đường ảnh nay trả usage; app có thể đọc nếu muốn."
+  }
+}
