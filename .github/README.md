@@ -6,13 +6,13 @@ Fork này **không phát triển tính năng riêng**. Mục đích là theo sá
 
 ## Tình trạng
 
-> Cập nhật 2026-10-27. Chi tiết và việc còn mở: [wecat/STATUS.md](../wecat/STATUS.md).
+> Cập nhật 2026-12-13. Chi tiết và việc còn mở: [wecat/STATUS.md](../wecat/STATUS.md).
 
 | | |
 |---|---|
-| Upstream | `decolua/9router`, đã đồng bộ **0.5.111** (tag `v0.5.111`, [`3a978a63`](https://github.com/decolua/9router/commit/3a978a631ad65529c06e48ce495092d5bba29f46)). |
+| Upstream | `decolua/9router`, đã đồng bộ **0.6.1** (tag `v0.6.1`, [`2fb8f56f`](https://github.com/decolua/9router/commit/2fb8f56fc8c3ea1a6c583e13a6dd46f8788563ce)). |
 | Fork | Upstream cộng với `wecat/` (gate kiểm chứng, runbook, nhật ký sự cố). `master` chỉ nhận qua PR, gate chạy trên máy operator. |
-| Production | primary và secondary đều chạy **0.5.111** từ cùng image fork (`wecat-9router:0.5.111-605a6b0e2322`), canary/monitor đạt (secondary 26/10 19:37, primary 27/10 00:00 giờ VN). |
+| Production | primary và secondary đều chạy **0.6.1** từ cùng image fork (`wecat-9router:0.6.1-1f3a58c02a64`), canary/monitor đạt (secondary 13/12 16:04, primary 13/12 16:15 giờ VN). |
 | Phát hành | Không dùng GitHub Actions/CI-CD. Gate image chạy trên máy operator; deploy thủ công qua SSH, không qua registry/Actions. Model Codex cho app: [MODELS](../wecat/MODELS.md). |
 
 ## Khác gì upstream

@@ -1,0 +1,145 @@
+{
+  "schema": 1,
+  "version": "0.6.1",
+  "upstreamCommit": "2fb8f56fc8c3ea1a6c583e13a6dd46f8788563ce",
+  "forkCommit": "1f3a58c02a64c6967a0b67aa269d609da19edfbf",
+  "date": "2026-12-13",
+  "status": "production-verified",
+  "pullRequest": "https://github.com/wecat-team/9router/pull/38",
+  "validation": {
+    "pullRequestCheck": "không dùng: GitHub Actions đã tắt",
+    "operatorReceipt": "passed",
+    "criticalTests": "141/141",
+    "contractChecks": 23,
+    "containerSmoke": "passed (Chrome local trên macOS; dashboard giao diện mới vẫn qua login + Providers)",
+    "offlineRealProviderCalls": 0,
+    "upstreamApply": "diff 4dc4d3d2..2fb8f56f (29 commit, 213 file), 0 conflict, treeDrift sạch; không file fork-owned nào bị upstream sửa",
+    "note": "Gate nhánh d23f2e83 dừng sau critical (ops/contracts/mutation/critical đạt) để chỉ build amd64 một lần trên master."
+  },
+  "image": {
+    "name": "wecat-9router:0.6.1-1f3a58c02a64",
+    "id": "sha256:3aa68a312b382f5fd184ec73ec3866dceb7cc0b815bfb0d0d2e848b3171d8b01",
+    "platform": "linux/amd64",
+    "builtBy": "operator-local-gate",
+    "delivery": "docker save | ssh docker load",
+    "verifiedOnBothHosts": true
+  },
+  "targets": {
+    "secondary": {
+      "status": "production-verified",
+      "runningVersion": "0.6.1",
+      "rolloutDate": "2026-12-13",
+      "rolloutTimeVn": "16:04",
+      "method": "operator-rollout.py (gate hold-if-idle)",
+      "shadowAuthAndPreservation": "passed",
+      "apiKeyCount": {
+        "before": 3,
+        "after": 3
+      },
+      "providerConnectionCount": {
+        "before": 6,
+        "after": 6
+      },
+      "keysPreserved": true,
+      "configPreserved": true,
+      "monitorSeconds": 180,
+      "restartCount": 0,
+      "schemaSync": "+5 cột apiKeys (note, limitType, limitValue, limitReset, expiresAt)",
+      "canary": {
+        "status": "passed",
+        "checkedAt": "2026-12-13T09:04:40.342Z",
+        "chat": {
+          "http": 200,
+          "elapsedMs": 1201
+        },
+        "imageWithTwoReferences": {
+          "model": "gpt-5.6-luna-image",
+          "http": 200,
+          "elapsedMs": 29488,
+          "bytes": 586629,
+          "width": 1254
+        },
+        "toolImageWithTwoReferences": {
+          "model": "gpt-image-2.5-sunburst",
+          "http": 200,
+          "elapsedMs": 16278,
+          "bytes": 975446,
+          "width": 1254
+        },
+        "realProviderCalls": 3
+      },
+      "publicChecks": {
+        "login": 200,
+        "modelsWithoutKey": 401
+      },
+      "notes": "Lệnh khởi chạy redirect nhầm stdout về /dev/null nên secondary.log trống; kết quả lấy từ canary.json/result.json trong thư mục backup và trạng thái container.",
+      "rollback": "image 0.5.131 + SQLite backup trong bộ rollout"
+    },
+    "primary": {
+      "status": "production-verified",
+      "runningVersion": "0.6.1",
+      "rolloutDate": "2026-12-13",
+      "rolloutTimeVn": "16:15",
+      "approvedBy": "operator, duyệt chạy ngay sau secondary (chủ nhật, traffic thấp)",
+      "method": "fast-swap.py (không giữ traffic, W-017)",
+      "shadowAuthAndPreservation": "passed",
+      "timeline": {
+        "shadowPassedAfterSeconds": 144,
+        "swapToAuthSeconds": 33
+      },
+      "apiKeyCount": {
+        "before": 4,
+        "after": 4
+      },
+      "providerConnectionCount": {
+        "before": 6,
+        "after": 6
+      },
+      "keysPreserved": true,
+      "configPreserved": true,
+      "monitorSeconds": 180,
+      "restartCount": 0,
+      "schemaSync": "+5 cột apiKeys và index usageHistory(apiKey, timestamp) trên ~2,2 triệu dòng; đổi container tới auth 33 s",
+      "canary": {
+        "status": "passed",
+        "checkedAt": "2026-12-13T09:16:42.258Z",
+        "chat": {
+          "http": 200,
+          "elapsedMs": 2565
+        },
+        "imageWithTwoReferences": {
+          "model": "gpt-5.6-luna-image",
+          "http": 200,
+          "elapsedMs": 34752,
+          "bytes": 580843,
+          "width": 1254
+        },
+        "toolImageWithTwoReferences": {
+          "model": "gpt-image-2",
+          "http": 200,
+          "elapsedMs": 16637,
+          "bytes": 976328,
+          "width": 1254
+        },
+        "realProviderCalls": 3
+      },
+      "afterSwap": "nginx 16:15–16:25: 10×200, 1×502 lúc 16:15:17 (request ảnh đang chạy khi đổi container), 0 'accounts locked', 0 lỗi SQLite",
+      "preRolloutDiskCleanup": "operator duyệt xoá image 0.5.119/0.5.123, backup /opt lượt 0.5.119 và 0.5.123-fastswap, backup db/backups lượt 0.5.128 và bản shadow lượt 0.5.131 (4,5 GB → 12 GB trống)",
+      "rollback": "image 0.5.131 + compose/env cũ + SQLite backup (VACUUM INTO)"
+    }
+  },
+  "rollback": {
+    "image": "wecat-9router:0.5.131-c9c3939d5f5f",
+    "imageId": "sha256:944f5e1b4756ea63680a1d1e750823fc1f4ff36f9f51149f6a5ef6941d5f9987",
+    "dbCompatibility": "0.5.131 đọc được DB có cột apiKeys mới (cột nullable, như tiền lệ 0.5.99)"
+  },
+  "notes": "Thứ tự: secondary trước, primary sau (đổi nhanh). Theo dõi tiếp: hành vi thăm dò quota Codex chạy nền (dòng 'released … 429 lock' / 'cleared locks'); 10 phút đầu cả hai host chưa có dòng nào.",
+  "appHandoff": {
+    "status": "not-needed",
+    "date": "2026-12-13",
+    "removedModelsInUse": [],
+    "probe": "skipped",
+    "appPullRequest": null,
+    "notes": "app-handoff v0.5.131: catalog/đường model Codex không đổi giữa 0.5.131 và 0.6.1."
+  }
+}
