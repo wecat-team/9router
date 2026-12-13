@@ -1,6 +1,6 @@
 # Tình trạng 9Router WeCat
 
-Cập nhật: **2026-12-10** (cả hai production chạy 0.5.131). Đây là nơi duy nhất ghi "đang ở đâu". Cập nhật file này trong cùng PR khi nâng upstream, và sau mỗi lần rollout production. Chỉ dùng tên vai trò primary/secondary; hostname, IP và credential không vào repo.
+Cập nhật: **2026-12-13** (candidate 0.6.1, production vẫn 0.5.131). Đây là nơi duy nhất ghi "đang ở đâu". Cập nhật file này trong cùng PR khi nâng upstream, và sau mỗi lần rollout production. Chỉ dùng tên vai trò primary/secondary; hostname, IP và credential không vào repo.
 
 ## Upstream
 
@@ -8,6 +8,16 @@ Cập nhật: **2026-12-10** (cả hai production chạy 0.5.131). Đây là nơ
 - Bản đang chạy production: **0.5.131**, commit `4dc4d3d292479d348b3a5f4730eb7d7523e51be4` (fork `c9c3939d` trên `master`, [PR #36](https://github.com/wecat-team/9router/pull/36)), vẫn kèm bản vá đường ảnh chờ upstream [#5782](https://github.com/decolua/9router/pull/5782); 0.5.128 giữ làm image rollback.
 - Bản trước: **0.5.128** (`1f3117cd4102fa576654301a7d7f7b207361492b`, [PR #34](https://github.com/wecat-team/9router/pull/34)), chạy 06/12–10/12.
 - PR #10 squash merge nên `master` không chứa tổ tiên upstream; `prepare-upstream` gặp 19 conflict (merge-base v0.5.95). Fork không sửa file nào trong số đó nên lấy nguyên bản upstream. PR nâng upstream sau nên giữ merge commit để tránh lặp lại.
+
+### Nâng 0.6.1 (candidate)
+
+- Upstream 0.5.131 → **0.6.1** (`2fb8f56fc8c3ea1a6c583e13a6dd46f8788563ce`): 29 commit, 213 file, áp diff, 0 conflict, `treeDrift` sạch; không file fork-owned nào bị upstream sửa. Catalog và đường model Codex không đổi (registry, `imageProviders/codex.js`, định danh CLI); contract 23 check và mutation đạt.
+- **SQLite:** chỉ thêm cột nullable cho `apiKeys` (`note`, `limitType`, `limitValue`, `limitReset`, `expiresAt`) và index `usageHistory(apiKey, timestamp)`. Key cũ đọc ra là không giới hạn, không hết hạn. Image 0.5.131 vẫn đọc được DB mở rộng (như tiền lệ 0.5.99). Index tạo lúc khởi động đầu: primary có ~2,2 triệu dòng `usageHistory` (DB ~950 MB), nên lần đổi container đầu trên primary lâu hơn; bước shadow đo thời gian này trước handoff.
+- **API key:** tính năng mới giới hạn USD/token theo kỳ và hạn dùng cho từng key; `/v1` trả `401 key_expired` / `429 quota_exceeded`. Chỉ áp dụng khi key được đặt giới hạn trong dashboard; key WeCat hiện không đặt. Không bật trong đợt nâng này.
+- **Khoá 429 (đổi hành vi):** trước đây chỉ thăm dò usage Codex khi mọi tài khoản bị khoá. Từ 0.6.1, mỗi request có tài khoản đang khoá 429 sẽ kích hoạt thăm dò nền (tối đa một lần đọc usage/3 phút/tài khoản, có thể kèm refresh token) và gỡ khoá khi `limitReached === false`. `limitReached` lấy từ rate limit Codex thường, không có trường riêng cho quota ảnh: tài khoản hết lượt ảnh có thể bị gỡ khoá sớm rồi khoá lại ở lượt 429 kế tiếp. 72 giờ gần nhất primary không có khoá 30 phút nào (bản vá #5782), mọi khoá ≤5 phút. Theo dõi sau rollout: số dòng `released … 429 lock` / `cleared locks` và tỷ lệ 429 so với trước.
+- **Codex:** giữ handshake tới `response.metadata`; request không stream bị upstream im lặng quá 120 s (`RESPONSES_JSON_IDLE_TIMEOUT_MS`) trả 504 thay vì treo; bỏ lookahead/lookbehind khỏi `pattern` của schema tool. Token refresh Codex không đổi (chỉ thêm provider mới).
+- **Dependency (bảo mật):** `node-forge` 1.4.4, `ws` 8.23.2, `dompurify` 3.5.1, `cross-spawn` 7.1.2, `minimatch` 11 (eslint); thêm `@isaacs/nonrecursive-glob-match`, không install script.
+- Phần còn lại thuộc provider WeCat không dùng (Google AI Plan, OpenCode Console, MiniMax, TTS, OpenRouter TTS, Claude lock probe) và dashboard đổi giao diện (liquid-glass); browser smoke của gate kiểm login và trang Providers.
 
 ### Nâng 0.5.131
 
