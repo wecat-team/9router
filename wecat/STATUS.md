@@ -1,12 +1,12 @@
 # Tình trạng 9Router WeCat
 
-Cập nhật: **2026-12-13** (cả hai production chạy 0.6.1). Đây là nơi duy nhất ghi "đang ở đâu". Cập nhật file này trong cùng PR khi nâng upstream, và sau mỗi lần rollout production. Chỉ dùng tên vai trò primary/secondary; hostname, IP và credential không vào repo.
+Cập nhật: **2026-12-14** (cả hai production chạy 0.6.2). Đây là nơi duy nhất ghi "đang ở đâu". Cập nhật file này trong cùng PR khi nâng upstream, và sau mỗi lần rollout production. Chỉ dùng tên vai trò primary/secondary; hostname, IP và credential không vào repo.
 
 ## Upstream
 
 - Nguồn: [`decolua/9router`](https://github.com/decolua/9router), phát hành bằng tag `vX.Y.Z` trên `master`.
-- Bản đang chạy production: **0.6.1**, commit `2fb8f56fc8c3ea1a6c583e13a6dd46f8788563ce` (fork `1f3a58c0` trên `master`, [PR #38](https://github.com/wecat-team/9router/pull/38)), vẫn kèm bản vá đường ảnh chờ upstream [#5782](https://github.com/decolua/9router/pull/5782); 0.5.131 giữ làm image rollback.
-- Bản trước: **0.5.131** (`4dc4d3d292479d348b3a5f4730eb7d7523e51be4`, [PR #36](https://github.com/wecat-team/9router/pull/36)), chạy 10/12–13/12.
+- Bản đang chạy production: **0.6.2**, commit `467e8ed720641e9fb1fbb22545c56036c10078be` (fork `fc196dbe` trên `master`, [PR #40](https://github.com/wecat-team/9router/pull/40)), vẫn kèm bản vá đường ảnh chờ upstream [#5782](https://github.com/decolua/9router/pull/5782); 0.6.1 giữ làm image rollback.
+- Bản trước: **0.6.1** (`2fb8f56fc8c3ea1a6c583e13a6dd46f8788563ce`, [PR #38](https://github.com/wecat-team/9router/pull/38)), chạy 13/12–14/12.
 - PR #10 squash merge nên `master` không chứa tổ tiên upstream; `prepare-upstream` gặp 19 conflict (merge-base v0.5.95). Fork không sửa file nào trong số đó nên lấy nguyên bản upstream. PR nâng upstream sau nên giữ merge commit để tránh lặp lại.
 
 ### Nâng 0.6.2
@@ -17,6 +17,10 @@ Cập nhật: **2026-12-13** (cả hai production chạy 0.6.1). Đây là nơi 
 - **Catalog:** thêm `gpt-6.3-astra` (và `[1m]`), không gỡ model nào. Giá `gpt-6.2-sol`/`gpt-6.2-astra` trên trang Usage trước đây tính 0 USD, nay có giá; chỉ là ước tính, không đổi quota.
 - Phần còn lại thuộc provider WeCat không dùng (Cursor, ChatGPT plan, Google AI Plan, OpenDesign, Antigravity, Kimi, Kiro, Ollama, MiniMax) và dashboard.
 - Gate diagnostic trên nhánh: ops, contracts, mutation, critical, build amd64, container smoke đạt.
+- Gate phát hành trên `master` `fc196dbe` đạt; receipt khớp image `sha256:19994c24…`, nạp sang hai host bằng `ship-image`.
+- Rollout 14/12 (thứ hai, operator duyệt chạy ngay): **secondary 09:22 giờ VN** bằng `operator-rollout.py` (lượt 1 gate không rảnh trong 15 phút, chưa đổi gì; lượt 2 đạt), **primary 09:35** bằng `fast-swap.py`. Cả hai đạt shadow/bảo toàn key/provider, canary 3/3, monitor 180 s, RestartCount=0. Codex chấp nhận định danh 0.177.1: ảnh thật `gpt-6.1-terra-image` và `gpt-6.2-sol-image` thành công trên cả hai host. Primary không có 5xx trên `/v1` lúc đổi.
+- **Đĩa primary còn 2,0 GB (94%)** sau rollout. Mỗi lượt đổi nhanh để lại 4 bản sao DB (~1 GB/bản): shadow và boundary, vừa trong volume `db/backups/` vừa trong `/opt`. Bản trong volume trùng hash với bản `/opt`. Phải dọn (operator duyệt) trước lượt rollout kế tiếp; `fast-swap.py` nên tự xoá bản trong volume sau khi copy xong.
+- `app-handoff v0.6.1`: chỉ thêm `gpt-6.3-astra`, app không bắt buộc đổi.
 
 ### Nâng 0.6.1
 
@@ -141,14 +145,14 @@ Cập nhật: **2026-12-13** (cả hai production chạy 0.6.1). Đây là nơi 
 
 ## Production
 
-Image 0.6.1 đang chạy do gate operator build (amd64) trên `master` `1f3a58c0` ([PR #38](https://github.com/wecat-team/9router/pull/38)): `wecat-9router:0.6.1-1f3a58c02a64`, ID `sha256:3aa68a312b382f5fd184ec73ec3866dceb7cc0b815bfb0d0d2e848b3171d8b01`. Image 0.5.131 (`sha256:944f5e1b…`) giữ làm rollback trên cả hai host; đọc được DB có cột `apiKeys` mới.
+Image 0.6.2 đang chạy do gate operator build (amd64) trên `master` `fc196dbe` ([PR #40](https://github.com/wecat-team/9router/pull/40)): `wecat-9router:0.6.2-fc196dbefa10`, ID `sha256:19994c2434cc6edc102e0d1b63bb70ada494acdec53fc577c065b5f6e856dbef`. Image 0.6.1 (`sha256:3aa68a31…`) giữ làm rollback trên cả hai host; schema DB không đổi.
 
-| Vai trò | Phiên bản đang chạy | Kết quả 13/12/2026 | Dữ liệu/cấu hình | Rollback giữ trên host |
+| Vai trò | Phiên bản đang chạy | Kết quả 14/12/2026 | Dữ liệu/cấu hình | Rollback giữ trên host |
 |---|---|---|---|---|
-| primary | 0.6.1 (16:15 giờ VN 13/12) | Đổi nhanh `fast-swap.py`, không giữ traffic (operator duyệt, chủ nhật traffic thấp); shadow đạt (144 s, có tạo index); chat 200 (~2.6 s), `gpt-5.6-luna-image` 2 ref 200 (~35 s), `gpt-image-2` 200 (~17 s); monitor 180 s đạt, RestartCount=0; 1×502 lúc đổi container | API key 4→4, provider 6→6; +5 cột `apiKeys`, index `usageHistory(apiKey, timestamp)` | image 0.5.131 + compose/env cũ + SQLite backup (`VACUUM INTO`) |
-| secondary | 0.6.1 (16:04 giờ VN 13/12) | Gate `hold-if-idle`; shadow đạt; chat 200 (~1.2 s), `gpt-5.6-luna-image` 2 ref 200 (~29 s), `gpt-image-2.5-sunburst` 200 (~16 s); monitor 180 s đạt, RestartCount=0; HTTPS login 200, `/v1/models` không key 401 | API key 3→3, provider 6→6; +5 cột `apiKeys` | image 0.5.131 + SQLite backup trong bộ rollout |
+| primary | 0.6.2 (09:35 giờ VN 14/12) | Đổi nhanh `fast-swap.py`, không giữ traffic (operator duyệt); shadow đạt; chat 200 (~2.2 s), `gpt-5.6-luna-image` 2 ref 200 (~18 s), `gpt-image-2` 200 (~16 s); monitor 180 s đạt, RestartCount=0; 0 lỗi 5xx trên `/v1` lúc đổi | API key 4→4, provider 8→8; schema không đổi | image 0.6.1 + compose/env cũ + SQLite backup (`VACUUM INTO`) |
+| secondary | 0.6.2 (09:22 giờ VN 14/12) | Gate `hold-if-idle` (lượt 2); shadow đạt; chat 200 (~1.3 s), `gpt-5.6-luna-image` 2 ref 200 (~17 s), `gpt-image-2.5-sunburst` 200 (~14 s); monitor 180 s đạt, RestartCount=0 | API key 3→3, provider 6→6; schema không đổi | image 0.6.1 + SQLite backup trong bộ rollout |
 
-Ledger hiện tại: [`releases/0.6.1-1f3a58c0.json`](releases/0.6.1-1f3a58c0.json) (cả hai production đã nâng và kiểm chứng; bàn giao app: không cần). Lịch sử: [`releases/0.5.131-c9c3939d.json`](releases/0.5.131-c9c3939d.json), [`releases/0.5.128-222705f7.json`](releases/0.5.128-222705f7.json), [`releases/0.5.123-b38c1e70.json`](releases/0.5.123-b38c1e70.json), [`releases/0.5.119-0f77e496.json`](releases/0.5.119-0f77e496.json), [`releases/0.5.116-07fd4760.json`](releases/0.5.116-07fd4760.json), [`releases/0.5.112-06c0b645.json`](releases/0.5.112-06c0b645.json), [`releases/0.5.112-42b7ee16.json`](releases/0.5.112-42b7ee16.json), [`releases/0.5.111-605a6b0e.json`](releases/0.5.111-605a6b0e.json), [`releases/0.5.109-1a2a1bd4.json`](releases/0.5.109-1a2a1bd4.json), [`releases/0.5.104-fd6da50f.json`](releases/0.5.104-fd6da50f.json), [`releases/0.5.99-1bb26a28.json`](releases/0.5.99-1bb26a28.json), [`releases/0.5.95-556b4a96.json`](releases/0.5.95-556b4a96.json), [`releases/0.5.95.json`](releases/0.5.95.json).
+Ledger hiện tại: [`releases/0.6.2-fc196dbe.json`](releases/0.6.2-fc196dbe.json) (cả hai production đã nâng và kiểm chứng; bàn giao app: đã gửi prompt, không bắt buộc đổi). Lịch sử: [`releases/0.6.1-1f3a58c0.json`](releases/0.6.1-1f3a58c0.json), [`releases/0.5.131-c9c3939d.json`](releases/0.5.131-c9c3939d.json), [`releases/0.5.128-222705f7.json`](releases/0.5.128-222705f7.json), [`releases/0.5.123-b38c1e70.json`](releases/0.5.123-b38c1e70.json), [`releases/0.5.119-0f77e496.json`](releases/0.5.119-0f77e496.json), [`releases/0.5.116-07fd4760.json`](releases/0.5.116-07fd4760.json), [`releases/0.5.112-06c0b645.json`](releases/0.5.112-06c0b645.json), [`releases/0.5.112-42b7ee16.json`](releases/0.5.112-42b7ee16.json), [`releases/0.5.111-605a6b0e.json`](releases/0.5.111-605a6b0e.json), [`releases/0.5.109-1a2a1bd4.json`](releases/0.5.109-1a2a1bd4.json), [`releases/0.5.104-fd6da50f.json`](releases/0.5.104-fd6da50f.json), [`releases/0.5.99-1bb26a28.json`](releases/0.5.99-1bb26a28.json), [`releases/0.5.95-556b4a96.json`](releases/0.5.95-556b4a96.json), [`releases/0.5.95.json`](releases/0.5.95.json).
 
 - app.wecat.vn chỉ gọi primary; secondary phục vụ các key khác. Cảnh báo lỗi API qua Telegram (`wecat/ops/alert.py`) chạy cron trên cả hai host.
 
