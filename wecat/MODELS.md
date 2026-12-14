@@ -1,10 +1,10 @@
-# Model Codex qua 9Router (0.5.123)
+# Model Codex qua 9Router (0.6.2)
 
 Tài liệu đối chiếu cho app gọi gateway (app.wecat.vn và các app khác). Cập nhật file này mỗi khi nâng upstream có đổi catalog Codex.
 
-- Nguồn catalog: `open-sse/providers/registry/codex.js` tại upstream `v0.5.123` (`5ae63d22`; so với 0.5.119 chỉ thêm họ `gpt-6.2`, không gỡ model nào). App gọi với prefix `cx/`, ví dụ `cx/gpt-5.6-terra`.
+- Nguồn catalog: `open-sse/providers/registry/codex.js` tại upstream `v0.6.2` (`467e8ed7`; so với 0.5.123 chỉ thêm `gpt-6.3-astra`, không gỡ model nào). App gọi với prefix `cx/`, ví dụ `cx/gpt-5.6-terra`.
 - Giá: USD/1 triệu token vào/ra, lấy từ `open-sse/providers/pricing.js`. Đây là ước tính 9Router dùng cho trang Usage, **không phải hóa đơn**: Codex dùng quota tài khoản ChatGPT.
-- Bằng chứng production: số request thành công trong 14 ngày đến 16/10/2026, gộp theo model, không có dữ liệu khách hàng.
+- Bằng chứng production: số request thành công trong 14 ngày đến 16/10/2026, gộp theo model, không có dữ liệu khách hàng. Dòng ghi "7 ngày đến 14/12" là số đo mới hơn.
 - Model có trong catalog chưa chắc tài khoản dùng được. Trước khi bật model mới trong app, thử ít nhất một lượt thật với đúng payload của app.
 
 ## Chat / vision
@@ -15,8 +15,9 @@ Tài liệu đối chiếu cho app gọi gateway (app.wecat.vn và các app khá
 | `gpt-5.6-terra` | 2,5 / 15 | có (mặc định text/copy đến 27/10) | primary ~131k | canary chat mỗi lượt rollout |
 | `gpt-5.6-sol` | 5 / 30 | có | primary ~10k | kiểm qua HTTPS 16/10: 200 |
 | `gpt-6-astra` | 10 / 50 | có | secondary 431 | đắt nhất |
-| `gpt-6.2-sol`, `gpt-6.2-sol[1m]` | chưa có giá riêng | **chưa** | chưa có | **mới từ 0.5.123**; `responsesLite`; cần định danh Codex CLI ≥ 0.166.0 (đang 0.167.1). Chưa thử với tài khoản WeCat |
-| `gpt-6.2-astra`, `gpt-6.2-astra[1m]` | chưa có giá riêng | **chưa** | chưa có | **mới từ 0.5.123**; chưa thử với tài khoản WeCat |
+| `gpt-6.3-astra`, `gpt-6.3-astra[1m]` | 8 / 40 | **chưa** | chưa có | **mới từ 0.6.2**; `responsesLite`; cần định danh Codex CLI ≥ 0.177.0 (đang 0.177.1). Chưa thử với tài khoản WeCat |
+| `gpt-6.2-sol`, `gpt-6.2-sol[1m]` | 2 / 10 | **chưa** | chưa có | **mới từ 0.5.123**; `responsesLite`; cần định danh Codex CLI ≥ 0.166.0 (đang 0.177.1). Chưa thử với tài khoản WeCat |
+| `gpt-6.2-astra`, `gpt-6.2-astra[1m]` | 8 / 40 | **chưa** | chưa có | **mới từ 0.5.123**; chưa thử với tài khoản WeCat |
 | `gpt-6.1-sol` | 2 / 10 | **chưa** | secondary 38 | `responsesLite`; preset mặc định của Codex CLI upstream |
 | `gpt-6.1-terra` | 1 / 5 | **chưa** | chưa có | **mới từ 0.5.112**; `responsesLite`, thinking GPT-6-Lite, context 500k trên Codex. Rẻ hơn `gpt-6-sol`; chưa thử với tài khoản WeCat |
 | `gpt-6-sol` | 2 / 10 | có, **mặc định** text nặng (từ 27/10) | chưa có | `responsesLite`; từ 0.5.111 là model điều phối tool `gpt-image-*` (canary mỗi lượt rollout kiểm qua tool); chat thử 27/10: 200 |
@@ -32,6 +33,9 @@ Biến thể không dùng cho app: hậu tố `[1m]` (context mở rộng, cùng
 | `gpt-5.6-terra-image` | model chính vẽ | có, mặc định Làm mới listing | primary ~12k | gỡ khỏi catalog từ 0.5.111, request vẫn đi tiếp (contract) |
 | `gpt-5.6-sol-image` | model chính vẽ | có | primary ~8k | gỡ khỏi catalog từ 0.5.111, request vẫn đi tiếp (contract); thay `gpt-5.5-image` |
 | `gpt-6-sol-image` | model chính vẽ | có, **mặc định** ảnh (từ 27/10) | chưa có | có trong catalog từ 0.5.111, thay nhóm `gpt-5.6-*-image`; thử 27/10 với 2 ảnh tham chiếu: 200, PNG 1254×1254, ~19–29 s. Ứng viên mặc định ảnh của app, chờ A/B ảnh thật |
+| `gpt-6.1-terra-image` | model chính vẽ | có, nhiều nhất | 7 ngày đến 14/12: primary ~52k, secondary ~37k | **không có trong catalog**, request vẫn đi tiếp; gần như toàn bộ ảnh production dùng model này, kiểm riêng ở mỗi lượt rollout |
+| `gpt-6.1-sol-image` | model chính vẽ | có | 7 ngày đến 14/12: primary ~21k | **không có trong catalog**, request vẫn đi tiếp |
+| `gpt-6.2-sol-image` | model chính vẽ | **chưa** (key thử và app khác) | 7 ngày đến 14/12: primary ~2,5k, secondary ~1,1k | **không có trong catalog**, request vẫn đi tiếp |
 | `gpt-image-2.5` | tool | **app đã thôi dùng** (05/11) | secondary 3 | **hỏng từ 05/11 (W-018)**: Codex không trả ảnh ở mọi tài khoản |
 | `gpt-image-2.5-flare` | tool | **app đã thôi dùng** (05/11) | chưa có | **hỏng từ 05/11 (W-018)** |
 | `gpt-image-2.5-sunburst` | tool | **app đã thôi dùng** (05/11) | secondary 852 | **hỏng từ 05/11 (W-018)**; vẫn là model canary secondary (bắt khi Codex trả ảnh lại) |
