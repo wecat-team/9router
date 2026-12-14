@@ -9,6 +9,15 @@ Cập nhật: **2026-12-13** (cả hai production chạy 0.6.1). Đây là nơi 
 - Bản trước: **0.5.131** (`4dc4d3d292479d348b3a5f4730eb7d7523e51be4`, [PR #36](https://github.com/wecat-team/9router/pull/36)), chạy 10/12–13/12.
 - PR #10 squash merge nên `master` không chứa tổ tiên upstream; `prepare-upstream` gặp 19 conflict (merge-base v0.5.95). Fork không sửa file nào trong số đó nên lấy nguyên bản upstream. PR nâng upstream sau nên giữ merge commit để tránh lặp lại.
 
+### Nâng 0.6.2
+
+- Upstream 0.6.1 → **0.6.2** (`467e8ed720641e9fb1fbb22545c56036c10078be`): 18 commit, 84 file, áp diff, 0 conflict, `treeDrift` sạch; không file fork-owned nào bị upstream sửa, vẫn giữ bản vá #5782. Không đổi schema DB, không đổi dependency (lockfile chỉ đổi số version), không đổi route `/v1`.
+- **Định danh Codex CLI 0.167.1 → 0.177.1:** dùng chung cho chat và ảnh, nên mọi request Codex đều mang định danh mới. Gate offline không chứng minh được Codex chấp nhận; phải thử thật trên secondary trước primary, gồm cả model ảnh app đang dùng (`gpt-6.1-terra-image`, `gpt-6.1-sol-image`, `gpt-6.2-sol-image`), vì canary chuẩn chỉ thử `gpt-5.6-luna-image` và một model tool.
+- **Codex xếp hàng:** 9router giữ response tới khi có output hoặc quá 4 phút (trước đây nhả sau ~79 s), để quá tải sau lúc chờ lâu vẫn chuyển được tài khoản thay vì trả 200 rỗng. Nginx primary (`/v1`: 86400 s) và Caddy secondary (không đặt giới hạn) không cắt. App có timeout đọc chat 120 s nên sẽ tự ngắt trước mốc 4 phút; nginx 13–14/12 cho chat p99 ≤14 s, nên hiếm gặp.
+- **Catalog:** thêm `gpt-6.3-astra` (và `[1m]`), không gỡ model nào. Giá `gpt-6.2-sol`/`gpt-6.2-astra` trên trang Usage trước đây tính 0 USD, nay có giá; chỉ là ước tính, không đổi quota.
+- Phần còn lại thuộc provider WeCat không dùng (Cursor, ChatGPT plan, Google AI Plan, OpenDesign, Antigravity, Kimi, Kiro, Ollama, MiniMax) và dashboard.
+- Gate diagnostic trên nhánh: ops, contracts, mutation, critical, build amd64, container smoke đạt.
+
 ### Nâng 0.6.1
 
 - Upstream 0.5.131 → **0.6.1** (`2fb8f56fc8c3ea1a6c583e13a6dd46f8788563ce`): 29 commit, 213 file, áp diff, 0 conflict, `treeDrift` sạch; không file fork-owned nào bị upstream sửa. Catalog và đường model Codex không đổi (registry, `imageProviders/codex.js`, định danh CLI); contract 23 check và mutation đạt.
