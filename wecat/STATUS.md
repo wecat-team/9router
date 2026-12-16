@@ -9,6 +9,16 @@ Cập nhật: **2026-12-14** (cả hai production chạy 0.6.2). Đây là nơi 
 - Bản trước: **0.6.1** (`2fb8f56fc8c3ea1a6c583e13a6dd46f8788563ce`, [PR #38](https://github.com/wecat-team/9router/pull/38)), chạy 13/12–14/12.
 - PR #10 squash merge nên `master` không chứa tổ tiên upstream; `prepare-upstream` gặp 19 conflict (merge-base v0.5.95). Fork không sửa file nào trong số đó nên lấy nguyên bản upstream. PR nâng upstream sau nên giữ merge commit để tránh lặp lại.
 
+### Nâng 0.6.3
+
+- Upstream 0.6.2 → **0.6.3** (`44e0aa4ffabc1ea8665b12a5de2a5bfb127a9cfd`): 11 commit, 68 file, áp diff, 0 conflict, `treeDrift` sạch; không file fork-owned nào bị upstream sửa, vẫn giữ bản vá #5782. Không đổi schema DB, catalog, executor hay đường ảnh Codex; định danh Codex CLI giữ 0.177.1. `app-handoff`: không cần bàn giao.
+- **Dashboard:** bỏ lớp blur toàn màn hình làm GPU chạy liên tục, thu gọn font icon (3,8 MB), trang Usage nhẹ hơn.
+- **Đường chat:** bộ đếm request đang chạy (chỉ cho trang Usage) viết lại, mỗi request một handle, tự hết sau 15 phút không hoạt động; không tham gia chọn tài khoản hay định tuyến.
+- **Token Saver:** custom prompt thành nhiều preset kèm hội thoại mẫu; cài đặt cũ vẫn đọc được. Cả hai host không bật custom prompt, nên request không đổi. Claude Code có thêm model riêng cho compact (WeCat không dùng). Kiểm quyền API key chỉ tách hàm, giữ nguyên kết quả.
+- **Dependency:** chỉ thêm `subset-font` và 5 package phụ thuộc, tất cả là devDependency (build font icon), không có install script.
+- Gate diagnostic trên nhánh: ops, contracts, mutation, critical, build amd64, container smoke đạt.
+- Trước rollout, operator duyệt xoá 5 bản sao DB trong `db/backups/` của primary (trùng hash với bản trong `/opt/9router`), đĩa từ 1,9 GB lên 6,4 GB trống.
+
 ### Nâng 0.6.2
 
 - Upstream 0.6.1 → **0.6.2** (`467e8ed720641e9fb1fbb22545c56036c10078be`): 18 commit, 84 file, áp diff, 0 conflict, `treeDrift` sạch; không file fork-owned nào bị upstream sửa, vẫn giữ bản vá #5782. Không đổi schema DB, không đổi dependency (lockfile chỉ đổi số version), không đổi route `/v1`.
