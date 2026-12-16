@@ -1,0 +1,139 @@
+{
+  "schema": 1,
+  "version": "0.6.3",
+  "upstreamCommit": "44e0aa4ffabc1ea8665b12a5de2a5bfb127a9cfd",
+  "forkCommit": "805d27ba8b0680d439d992df2a7580c24e58607c",
+  "date": "2026-12-16",
+  "status": "production-verified",
+  "pullRequest": "https://github.com/wecat-team/9router/pull/42",
+  "validation": {
+    "pullRequestCheck": "không dùng: GitHub Actions đã tắt",
+    "operatorReceipt": "passed",
+    "containerSmoke": "passed",
+    "offlineRealProviderCalls": 0,
+    "upstreamApply": "diff 467e8ed7..44e0aa4f (11 commit, 68 file), 0 conflict, treeDrift sạch; không file fork-owned nào bị upstream sửa",
+    "dependencies": "thêm subset-font + 5 package, đều devDependency, không install script"
+  },
+  "image": {
+    "name": "wecat-9router:0.6.3-805d27ba8b06",
+    "id": "sha256:21af1fcb2db6e91ff91b786f951c56d66ec55d55878d9051e1618f6a6b066c2e",
+    "platform": "linux/amd64",
+    "builtBy": "operator-local-gate",
+    "delivery": "docker save | ssh docker load",
+    "verifiedOnBothHosts": true
+  },
+  "targets": {
+    "secondary": {
+      "status": "production-verified",
+      "runningVersion": "0.6.3",
+      "rolloutDate": "2026-12-16",
+      "rolloutTimeVn": "08:36",
+      "approvedBy": "operator, duyệt nâng ngay",
+      "method": "operator-rollout.py (gate hold-if-idle)",
+      "shadowAuthAndPreservation": "passed",
+      "apiKeyCount": {
+        "before": 3,
+        "after": 3
+      },
+      "providerConnectionCount": {
+        "before": 6,
+        "after": 6
+      },
+      "keysPreserved": true,
+      "configPreserved": true,
+      "sqliteIntegrity": "ok",
+      "monitorSeconds": 180,
+      "restartCount": 0,
+      "canary": {
+        "status": "passed",
+        "checkedAt": "2026-12-16T01:36:51.119Z",
+        "chat": {
+          "http": 200,
+          "elapsedMs": 1415
+        },
+        "imageWithTwoReferences": {
+          "model": "gpt-5.6-luna-image",
+          "http": 200,
+          "elapsedMs": 34289,
+          "bytes": 970575,
+          "width": 1254
+        },
+        "toolImageWithTwoReferences": {
+          "model": "gpt-image-2.5-sunburst",
+          "http": 200,
+          "elapsedMs": 16192,
+          "bytes": 977419,
+          "width": 1254
+        },
+        "realProviderCalls": 3
+      },
+      "realTraffic": "15 phút đầu: 78 ảnh gpt-6.1-terra-image, 6 ảnh gpt-6.2-sol-image thành công, 0 lỗi trong log",
+      "notes": "Gate rảnh ngay lượt 1.",
+      "rollback": "image 0.6.2 + SQLite backup trong bộ rollout"
+    },
+    "primary": {
+      "status": "production-verified",
+      "runningVersion": "0.6.3",
+      "rolloutDate": "2026-12-16",
+      "rolloutTimeVn": "08:38",
+      "approvedBy": "operator, duyệt nâng ngay (thứ tư, giờ làm việc)",
+      "method": "fast-swap.py (không giữ traffic, W-017)",
+      "shadowAuthAndPreservation": "passed",
+      "timeline": {
+        "swapToAuthSeconds": 102
+      },
+      "apiKeyCount": {
+        "before": 4,
+        "after": 4
+      },
+      "providerConnectionCount": {
+        "before": 8,
+        "after": 8
+      },
+      "keysPreserved": true,
+      "configPreserved": true,
+      "monitorSeconds": 180,
+      "restartCount": 0,
+      "canary": {
+        "status": "passed",
+        "checkedAt": "2026-12-16T01:41:15.466Z",
+        "chat": {
+          "http": 200,
+          "elapsedMs": 1474
+        },
+        "imageWithTwoReferences": {
+          "model": "gpt-5.6-luna-image",
+          "http": 200,
+          "elapsedMs": 18862,
+          "bytes": 583251,
+          "width": 1254
+        },
+        "toolImageWithTwoReferences": {
+          "model": "gpt-image-2",
+          "http": 200,
+          "elapsedMs": 16321,
+          "bytes": 583319,
+          "width": 1254
+        },
+        "realProviderCalls": 3
+      },
+      "afterSwap": "33×502 trên /v1/images/generations trong 08:38:53–56 (ảnh đang chạy bị cắt lúc đổi container, ~40 ảnh/phút); sau đó toàn 200. App.wecat.vn tự gửi lại 502 trong 90 s. 12 phút đầu: 363 ảnh thành công, 0 lỗi trong log router",
+      "diskCleanup": "operator duyệt xoá 5 bản sao DB trùng hash trong db/backups trước rollout (1,9 → 6,4 GB); sau rollout xoá 2 bản sao mới cùng loại (1,6 → 3,6 GB)",
+      "rollback": "image 0.6.2 + compose/env cũ + SQLite backup (VACUUM INTO)"
+    }
+  },
+  "rollback": {
+    "image": "wecat-9router:0.6.2-fc196dbefa10",
+    "imageId": "sha256:19994c2434cc6edc102e0d1b63bb70ada494acdec53fc577c065b5f6e856dbef",
+    "dbCompatibility": "không đổi schema; custom prompt cũ vẫn đọc được"
+  },
+  "notes": "Không đổi đường Codex nên chạy hai host song song. Đổi nhanh primary giữa đợt ảnh buổi sáng cắt ~30 request đang chạy: lượt sau ưu tiên khung 04–07h.",
+  "appHandoff": {
+    "status": "not-needed",
+    "date": "2026-12-16",
+    "removedModelsInUse": [],
+    "probe": "skipped",
+    "appPullRequest": null,
+    "notes": "Catalog/đường model Codex không đổi giữa 0.6.2 và 0.6.3."
+  }
+}
