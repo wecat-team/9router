@@ -9,6 +9,17 @@ Cập nhật: **2026-12-16** (cả hai production chạy 0.6.3). Đây là nơi 
 - Bản trước: **0.6.2** (`467e8ed720641e9fb1fbb22545c56036c10078be`, [PR #40](https://github.com/wecat-team/9router/pull/40)), chạy 14/12–16/12.
 - PR #10 squash merge nên `master` không chứa tổ tiên upstream; `prepare-upstream` gặp 19 conflict (merge-base v0.5.95). Fork không sửa file nào trong số đó nên lấy nguyên bản upstream. PR nâng upstream sau nên giữ merge commit để tránh lặp lại.
 
+### Nâng 0.6.5
+
+- Upstream 0.6.3 → **0.6.5** (`e6214d74f5830fb8f2301cdf449d471031f0e154`; upstream không phát hành tag 0.6.4): 33 commit, 182 file, áp diff. Conflict 1 file fork-owned `src/sse/handlers/imageGeneration.js`: giữ khối `image_not_returned` của fork, bỏ `recordImageRequestUsage` vì upstream đã ghi usage ảnh qua `recordUsage`. Sau khi giải, phần khác upstream ở đường ảnh chỉ còn bản vá #5782. `treeDrift` sạch.
+- **SQLite (schema 2 → 3):** thêm bảng `thinkingCache` lưu dữ liệu replay reasoning của Codex/Claude, mã hoá AES-GCM bằng khoá `auth/thinking-cache.key` trong volume (tạo lần đầu dùng). Giới hạn 128 MB/30.000 dòng, giữ 7 ngày. Bảng chỉ thêm, image 0.6.3 vẫn đọc được DB.
+- **Codex:** executor lưu `reasoning.encrypted_content` của mỗi lượt và phát lại khi hội thoại nhiều lượt khớp phiên; Codex từ chối reasoning cũ thì tự gửi lại một lần không kèm reasoning. Giữ namespace của tool qua các provider; thêm mức `persistent` cho `gpt-6.3-astra`. Catalog, định danh CLI 0.177.1 và đường ảnh Codex không đổi; `app-handoff`: không cần bàn giao.
+- **Catalog model:** tự đồng bộ danh sách model mỗi 6 giờ bằng một tài khoản mỗi provider (Codex gọi `backend-api/codex/models`), chỉ dùng cho dashboard và `/v1/models`, không tham gia định tuyến; model ngoài catalog vẫn đi tiếp. Tắt bằng `MODEL_CATALOG_SYNC=off`.
+- **Usage:** ảnh thành công luôn được ghi một lần kể cả khi thiếu token; thêm `GET /api/usage/keys` và lọc `/api/usage/stats` theo `keyId`.
+- **Dependency/bảo mật:** Next 16.4.6 → 16.5.3, `undici` 7.30.5, `node-forge` 1.4.5, `sharp` 0.35.6, ghim `semver`; không có install script mới. Node ghim theo upstream: `node:22.24.0-alpine@sha256:83d923b3…` trong `wecat/Dockerfile` và `validation.json`.
+- Phần còn lại thuộc provider WeCat không dùng (Claude 5.6, Gemini, OpenRouter, Jina Search, Antigravity, OpenCode, CodeBuddy, DeepSeek, NVIDIA) và dashboard.
+- Gate diagnostic trên nhánh: ops, contracts, mutation, critical, build amd64, container smoke đạt.
+
 ### Nâng 0.6.3
 
 - Upstream 0.6.2 → **0.6.3** (`44e0aa4ffabc1ea8665b12a5de2a5bfb127a9cfd`): 11 commit, 68 file, áp diff, 0 conflict, `treeDrift` sạch; không file fork-owned nào bị upstream sửa, vẫn giữ bản vá #5782. Không đổi schema DB, catalog, executor hay đường ảnh Codex; định danh Codex CLI giữ 0.177.1. `app-handoff`: không cần bàn giao.
