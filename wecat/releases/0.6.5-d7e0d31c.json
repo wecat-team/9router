@@ -1,0 +1,141 @@
+{
+  "schema": 1,
+  "version": "0.6.5",
+  "upstreamCommit": "e6214d74f5830fb8f2301cdf449d471031f0e154",
+  "forkCommit": "d7e0d31cb78537becbb73897a92aec11c80d04a6",
+  "date": "2026-12-22",
+  "status": "production-verified",
+  "pullRequest": "https://github.com/wecat-team/9router/pull/44",
+  "validation": {
+    "pullRequestCheck": "không dùng: GitHub Actions đã tắt",
+    "operatorReceipt": "passed",
+    "containerSmoke": "passed",
+    "offlineRealProviderCalls": 0,
+    "upstreamApply": "diff 44e0aa4f..e6214d74 (33 commit, 182 file), 1 conflict ở file fork-owned src/sse/handlers/imageGeneration.js (giữ image_not_returned, bỏ recordImageRequestUsage); treeDrift sạch",
+    "dependencies": "Next 16.4.6→16.5.3, undici 7.30.5, node-forge 1.4.5, sharp 0.35.6, thêm @next/safe-image-optimization; không install script mới; Node ghim node:22.24.0-alpine@sha256:83d923b3…"
+  },
+  "image": {
+    "name": "wecat-9router:0.6.5-d7e0d31cb785",
+    "id": "sha256:40f105870f09b5f98695cf3bb9ede19d02ed78260a3d44b772843aefb4cd7983",
+    "platform": "linux/amd64",
+    "builtBy": "operator-local-gate",
+    "delivery": "docker save | ssh docker load",
+    "verifiedOnBothHosts": true
+  },
+  "targets": {
+    "secondary": {
+      "status": "production-verified",
+      "runningVersion": "0.6.5",
+      "rolloutDate": "2026-12-22",
+      "rolloutTimeVn": "15:28",
+      "approvedBy": "operator, duyệt nâng ngay sau khi nâng gói hệ thống + reboot",
+      "method": "operator-rollout.py (gate hold-if-idle)",
+      "shadowAuthAndPreservation": "passed",
+      "apiKeyCount": {
+        "before": 3,
+        "after": 3
+      },
+      "providerConnectionCount": {
+        "before": 6,
+        "after": 6
+      },
+      "keysPreserved": true,
+      "configPreserved": true,
+      "sqliteIntegrity": "ok",
+      "monitorSeconds": 180,
+      "restartCount": 0,
+      "canary": {
+        "status": "passed",
+        "checkedAt": "2026-12-22T08:28:45.042Z",
+        "chat": {
+          "http": 200,
+          "elapsedMs": 1689
+        },
+        "imageWithTwoReferences": {
+          "model": "gpt-5.6-luna-image",
+          "http": 200,
+          "elapsedMs": 20215,
+          "bytes": 580283,
+          "width": 1254
+        },
+        "toolImageWithTwoReferences": {
+          "model": "gpt-image-2.5-sunburst",
+          "http": 200,
+          "elapsedMs": 17214,
+          "bytes": 578821,
+          "width": 1254
+        },
+        "realProviderCalls": 3
+      },
+      "realTraffic": "25 phút đầu: mastertool gpt-6.2-sol-image thành công, 0 lỗi trong log router (traffic chiều thấp)",
+      "notes": "Gate rảnh ngay lượt 1. Trước rollout: nâng 27 gói (kernel 5.15.0-217, docker-ce 29.10.2, containerd 2.4.3, tailscale…) và reboot 15:19–15:21, 14/14 container lên lại.",
+      "rollback": "image 0.6.3 + SQLite backup boundary trong bộ rollout"
+    },
+    "primary": {
+      "status": "production-verified",
+      "runningVersion": "0.6.5",
+      "rolloutDate": "2026-12-22",
+      "rolloutTimeVn": "15:39",
+      "approvedBy": "operator, duyệt đổi ngay (thứ ba, giờ làm việc)",
+      "method": "fast-swap.py (không giữ traffic, W-017)",
+      "shadowAuthAndPreservation": "passed",
+      "timeline": {
+        "shadowSeconds": 394,
+        "swapToAuthSeconds": 71
+      },
+      "apiKeyCount": {
+        "before": 4,
+        "after": 4
+      },
+      "providerConnectionCount": {
+        "before": 6,
+        "after": 6
+      },
+      "keysPreserved": true,
+      "configPreserved": true,
+      "monitorSeconds": 180,
+      "restartCount": 0,
+      "canary": {
+        "status": "passed",
+        "checkedAt": "2026-12-22T08:41:55.790Z",
+        "chat": {
+          "http": 200,
+          "elapsedMs": 7077
+        },
+        "imageWithTwoReferences": {
+          "model": "gpt-5.6-luna-image",
+          "http": 200,
+          "elapsedMs": 25721,
+          "bytes": 596902,
+          "width": 1254
+        },
+        "toolImageWithTwoReferences": {
+          "model": "gpt-image-2",
+          "http": 200,
+          "elapsedMs": 21912,
+          "bytes": 582972,
+          "width": 1254
+        },
+        "realProviderCalls": 3
+      },
+      "afterSwap": "27×502 lúc 15:39 và 6×502 lúc 15:41 trên /v1/images/generations (ảnh đang chạy bị cắt khi đổi container; khởi động lâu hơn vì migration schema 2→3 chép DB 1,1 GB). 10 phút đầu: 278 ảnh gpt-6.1-terra-image, 29 gpt-6.1-sol-image, 3 gpt-6.2-sol-image, 10 chat gpt-6-luna thành công. Các 502 lẻ khác do upstream Codex (rate limit gpt-image-2-codex, fetch ETIMEDOUT), có cả trước rollout",
+      "diskCleanup": "operator duyệt dọn: xoá backup /opt 0.5.128–0.6.3, image 0.5.128–0.6.2, /root/9router-backups, bản sao DB trong volume; 3,6 → 15 GB trống. Chỉ giữ image 0.6.3 và backup boundary 0.6.5",
+      "rollback": "image 0.6.3 + compose/env cũ + SQLite backup boundary (VACUUM INTO)",
+      "notes": "providerConnection 8→6 xảy ra giữa 16/12 và 22/12 (trước rollout; baseline trước swap đã là 6). Trước rollout: nâng 22 gói (kernel 5.15.0-217, docker-ce 29.10.2, containerd 2.4.3) và reboot 15:24–15:26."
+    }
+  },
+  "rollback": {
+    "image": "wecat-9router:0.6.3-805d27ba8b06",
+    "imageId": "sha256:21af1fcb2db6e91ff91b786f951c56d66ec55d55878d9051e1618f6a6b066c2e",
+    "dbCompatibility": "schema 2→3 chỉ thêm bảng thinkingCache; image 0.6.3 vẫn đọc được DB (đặt lại meta về 2, nâng lại sẽ tạo backup schema mới)"
+  },
+  "notes": "Nâng gói hệ thống + reboot từng host trước, rồi rollout hai host. Shadow primary mất ~6,5 phút vì migration chép DB 1,1 GB. Lượt sau ưu tiên khung 04–07h để giảm số ảnh bị cắt.",
+  "appHandoff": {
+    "status": "not-needed",
+    "date": "2026-12-22",
+    "removedModelsInUse": [],
+    "probe": "skipped",
+    "appPullRequest": null,
+    "notes": "app-handoff v0.6.3: không có thay đổi model Codex ảnh hưởng app; chỉ thêm mức reasoning persistent cho gpt-6.3-astra."
+  }
+}

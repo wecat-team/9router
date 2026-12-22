@@ -1,12 +1,12 @@
 # Tình trạng 9Router WeCat
 
-Cập nhật: **2026-12-16** (cả hai production chạy 0.6.3). Đây là nơi duy nhất ghi "đang ở đâu". Cập nhật file này trong cùng PR khi nâng upstream, và sau mỗi lần rollout production. Chỉ dùng tên vai trò primary/secondary; hostname, IP và credential không vào repo.
+Cập nhật: **2026-12-22** (cả hai production chạy 0.6.5). Đây là nơi duy nhất ghi "đang ở đâu". Cập nhật file này trong cùng PR khi nâng upstream, và sau mỗi lần rollout production. Chỉ dùng tên vai trò primary/secondary; hostname, IP và credential không vào repo.
 
 ## Upstream
 
 - Nguồn: [`decolua/9router`](https://github.com/decolua/9router), phát hành bằng tag `vX.Y.Z` trên `master`.
-- Bản đang chạy production: **0.6.3**, commit `44e0aa4ffabc1ea8665b12a5de2a5bfb127a9cfd` (fork `805d27ba` trên `master`, [PR #42](https://github.com/wecat-team/9router/pull/42)), vẫn kèm bản vá đường ảnh chờ upstream [#5782](https://github.com/decolua/9router/pull/5782); 0.6.2 giữ làm image rollback.
-- Bản trước: **0.6.2** (`467e8ed720641e9fb1fbb22545c56036c10078be`, [PR #40](https://github.com/wecat-team/9router/pull/40)), chạy 14/12–16/12.
+- Bản đang chạy production: **0.6.5**, commit `e6214d74f5830fb8f2301cdf449d471031f0e154` (fork `d7e0d31c` trên `master`, [PR #44](https://github.com/wecat-team/9router/pull/44)), vẫn kèm bản vá đường ảnh chờ upstream [#5782](https://github.com/decolua/9router/pull/5782); 0.6.3 giữ làm image rollback.
+- Bản trước: **0.6.3** (`44e0aa4ffabc1ea8665b12a5de2a5bfb127a9cfd`, [PR #42](https://github.com/wecat-team/9router/pull/42)), chạy 16/12–22/12.
 - PR #10 squash merge nên `master` không chứa tổ tiên upstream; `prepare-upstream` gặp 19 conflict (merge-base v0.5.95). Fork không sửa file nào trong số đó nên lấy nguyên bản upstream. PR nâng upstream sau nên giữ merge commit để tránh lặp lại.
 
 ### Nâng 0.6.5
@@ -18,7 +18,8 @@ Cập nhật: **2026-12-16** (cả hai production chạy 0.6.3). Đây là nơi 
 - **Usage:** ảnh thành công luôn được ghi một lần kể cả khi thiếu token; thêm `GET /api/usage/keys` và lọc `/api/usage/stats` theo `keyId`.
 - **Dependency/bảo mật:** Next 16.4.6 → 16.5.3, `undici` 7.30.5, `node-forge` 1.4.5, `sharp` 0.35.6, ghim `semver`; không có install script mới. Node ghim theo upstream: `node:22.24.0-alpine@sha256:83d923b3…` trong `wecat/Dockerfile` và `validation.json`.
 - Phần còn lại thuộc provider WeCat không dùng (Claude 5.6, Gemini, OpenRouter, Jina Search, Antigravity, OpenCode, CodeBuddy, DeepSeek, NVIDIA) và dashboard.
-- Gate diagnostic trên nhánh: ops, contracts, mutation, critical, build amd64, container smoke đạt.
+- Gate diagnostic trên nhánh: ops, contracts, mutation, critical, build amd64, container smoke đạt. Gate phát hành trên `master` `d7e0d31c` đạt, receipt khớp commit và image.
+- **Rollout 22/12:** nâng gói hệ thống và reboot từng host trước (kernel 5.15.0-217, docker-ce 29.10.2; secondary 15:19–15:21, primary 15:24–15:26, ~45 s router mất kết nối mỗi host), rồi secondary 15:28 (gate rảnh lượt 1) và primary 15:39 (fast-swap, 33×502 lúc đổi). Dọn đĩa: primary 3,6 → 15 GB trống, secondary 4,3 → 5,7 GB; mỗi host chỉ giữ image 0.6.3 và backup boundary 0.6.5.
 
 ### Nâng 0.6.3
 
@@ -170,14 +171,14 @@ Cập nhật: **2026-12-16** (cả hai production chạy 0.6.3). Đây là nơi 
 
 ## Production
 
-Image 0.6.3 đang chạy do gate operator build (amd64) trên `master` `805d27ba` ([PR #42](https://github.com/wecat-team/9router/pull/42)): `wecat-9router:0.6.3-805d27ba8b06`, ID `sha256:21af1fcb2db6e91ff91b786f951c56d66ec55d55878d9051e1618f6a6b066c2e`. Image 0.6.2 (`sha256:19994c24…`) giữ làm rollback trên cả hai host; schema DB không đổi.
+Image 0.6.5 đang chạy do gate operator build (amd64) trên `master` `d7e0d31c` ([PR #44](https://github.com/wecat-team/9router/pull/44)): `wecat-9router:0.6.5-d7e0d31cb785`, ID `sha256:40f105870f09b5f98695cf3bb9ede19d02ed78260a3d44b772843aefb4cd7983`. Image 0.6.3 (`sha256:21af1fcb…`) giữ làm rollback trên cả hai host; schema DB 2→3 (chỉ thêm bảng `thinkingCache`). Hai host chạy kernel 5.15.0-217, docker-ce 29.10.2 sau đợt nâng gói + reboot 22/12.
 
-| Vai trò | Phiên bản đang chạy | Kết quả 16/12/2026 | Dữ liệu/cấu hình | Rollback giữ trên host |
+| Vai trò | Phiên bản đang chạy | Kết quả 22/12/2026 | Dữ liệu/cấu hình | Rollback giữ trên host |
 |---|---|---|---|---|
-| primary | 0.6.3 (08:38 giờ VN 16/12) | Đổi nhanh `fast-swap.py`, không giữ traffic (operator duyệt); shadow đạt; chat 200 (~1.5 s), `gpt-5.6-luna-image` 2 ref 200 (~19 s), `gpt-image-2` 200 (~16 s); monitor 180 s đạt, RestartCount=0; 33×502 ảnh đang chạy lúc đổi | API key 4→4, provider 8→8; schema không đổi | image 0.6.2 + compose/env cũ + SQLite backup (`VACUUM INTO`) |
-| secondary | 0.6.3 (08:36 giờ VN 16/12) | Gate `hold-if-idle` (lượt 1); shadow đạt; chat 200 (~1.4 s), `gpt-5.6-luna-image` 2 ref 200 (~34 s), `gpt-image-2.5-sunburst` 200 (~16 s); monitor 180 s đạt, RestartCount=0 | API key 3→3, provider 6→6; schema không đổi | image 0.6.2 + SQLite backup trong bộ rollout |
+| primary | 0.6.5 (15:39 giờ VN 22/12) | Đổi nhanh `fast-swap.py`, không giữ traffic (operator duyệt); shadow đạt (~6,5 phút do migration); swap→auth 71 s; chat 200 (~7 s), `gpt-5.6-luna-image` 2 ref 200 (~26 s), `gpt-image-2` 200 (~22 s); monitor 180 s đạt, RestartCount=0; 33×502 ảnh đang chạy lúc đổi | API key 4→4, provider 6→6 (8→6 xảy ra trước đợt này); schema 2→3 | image 0.6.3 + compose/env cũ + SQLite backup boundary |
+| secondary | 0.6.5 (15:28 giờ VN 22/12) | Gate `hold-if-idle` (lượt 1); shadow đạt; chat 200 (~1.7 s), `gpt-5.6-luna-image` 2 ref 200 (~20 s), `gpt-image-2.5-sunburst` 200 (~17 s); monitor 180 s đạt, RestartCount=0 | API key 3→3, provider 6→6; schema 2→3 | image 0.6.3 + SQLite backup boundary trong bộ rollout |
 
-Ledger hiện tại: [`releases/0.6.3-805d27ba.json`](releases/0.6.3-805d27ba.json) (cả hai production đã nâng và kiểm chứng; bàn giao app: không cần). Lịch sử: [`releases/0.6.2-fc196dbe.json`](releases/0.6.2-fc196dbe.json), [`releases/0.6.1-1f3a58c0.json`](releases/0.6.1-1f3a58c0.json), [`releases/0.5.131-c9c3939d.json`](releases/0.5.131-c9c3939d.json), [`releases/0.5.128-222705f7.json`](releases/0.5.128-222705f7.json), [`releases/0.5.123-b38c1e70.json`](releases/0.5.123-b38c1e70.json), [`releases/0.5.119-0f77e496.json`](releases/0.5.119-0f77e496.json), [`releases/0.5.116-07fd4760.json`](releases/0.5.116-07fd4760.json), [`releases/0.5.112-06c0b645.json`](releases/0.5.112-06c0b645.json), [`releases/0.5.112-42b7ee16.json`](releases/0.5.112-42b7ee16.json), [`releases/0.5.111-605a6b0e.json`](releases/0.5.111-605a6b0e.json), [`releases/0.5.109-1a2a1bd4.json`](releases/0.5.109-1a2a1bd4.json), [`releases/0.5.104-fd6da50f.json`](releases/0.5.104-fd6da50f.json), [`releases/0.5.99-1bb26a28.json`](releases/0.5.99-1bb26a28.json), [`releases/0.5.95-556b4a96.json`](releases/0.5.95-556b4a96.json), [`releases/0.5.95.json`](releases/0.5.95.json).
+Ledger hiện tại: [`releases/0.6.5-d7e0d31c.json`](releases/0.6.5-d7e0d31c.json) (cả hai production đã nâng và kiểm chứng; bàn giao app: không cần). Lịch sử: [`releases/0.6.3-805d27ba.json`](releases/0.6.3-805d27ba.json), [`releases/0.6.2-fc196dbe.json`](releases/0.6.2-fc196dbe.json), [`releases/0.6.1-1f3a58c0.json`](releases/0.6.1-1f3a58c0.json), [`releases/0.5.131-c9c3939d.json`](releases/0.5.131-c9c3939d.json), [`releases/0.5.128-222705f7.json`](releases/0.5.128-222705f7.json), [`releases/0.5.123-b38c1e70.json`](releases/0.5.123-b38c1e70.json), [`releases/0.5.119-0f77e496.json`](releases/0.5.119-0f77e496.json), [`releases/0.5.116-07fd4760.json`](releases/0.5.116-07fd4760.json), [`releases/0.5.112-06c0b645.json`](releases/0.5.112-06c0b645.json), [`releases/0.5.112-42b7ee16.json`](releases/0.5.112-42b7ee16.json), [`releases/0.5.111-605a6b0e.json`](releases/0.5.111-605a6b0e.json), [`releases/0.5.109-1a2a1bd4.json`](releases/0.5.109-1a2a1bd4.json), [`releases/0.5.104-fd6da50f.json`](releases/0.5.104-fd6da50f.json), [`releases/0.5.99-1bb26a28.json`](releases/0.5.99-1bb26a28.json), [`releases/0.5.95-556b4a96.json`](releases/0.5.95-556b4a96.json), [`releases/0.5.95.json`](releases/0.5.95.json).
 
 - app.wecat.vn chỉ gọi primary; secondary phục vụ các key khác. Cảnh báo lỗi API qua Telegram (`wecat/ops/alert.py`) chạy cron trên cả hai host.
 
