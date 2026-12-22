@@ -2,8 +2,8 @@
   "schema": 1,
   "upstream": "https://github.com/decolua/9router.git",
   "upstreamRef": "master",
-  "acceptedUpstreamCommit": "44e0aa4ffabc1ea8665b12a5de2a5bfb127a9cfd",
-  "nodeImage": "node:22.23.4-alpine@sha256:fe4f6d74e20370acb04ad889077d14d0f64a9c8ea6a42bc60cddf1e844699914",
+  "acceptedUpstreamCommit": "e6214d74f5830fb8f2301cdf449d471031f0e154",
+  "nodeImage": "node:22.24.0-alpine@sha256:83d923b3c7447fd998cbada9d918d67f64efc7375a104f4ce681f0e8cd496400",
   "criticalSuites": [
     "unit/codex-image-models.test.js",
     "unit/image-generation.test.js",
@@ -17,8 +17,8 @@
     "unit/openai-responses-completed-usage.test.js",
     "unit/wecat-image-not-returned.test.js"
   ],
-  "upstreamVersion": "0.6.3",
-  "packageManifestSha256": "0e0149fedfa81b21ee4b7c565ec71228924a6d252a85b82c27b475fa0c51fc30",
+  "upstreamVersion": "0.6.5",
+  "packageManifestSha256": "7a50c831a975e15cc50ecaa985657b1bbe76eda882247b702aa9a8aae0aa8bc8",
   "testManifestSha256": "92c3d8a3100fcfc8ca803598639ed6d8db8dabec4f6ea140fc4fd1c43349dc8a",
   "toolManifestSha256": "fe04f102fe0c946686e0f717866fc9e15cc73cc2217416c7ccef3fd3f97d85d1"
 }
